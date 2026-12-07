@@ -1,0 +1,4 @@
+QPxTool (qscan)|file:qscan.exe|url:https://sourceforge.net/projects/qpxtool/
+QPxTool (cdvdcontrol)|file:cdvdcontrol.exe|url:https://sourceforge.net/projects/qpxtool/
+ImgBurn (burn and scan)|file:%ProgramFiles(x86)%\ImgBurn\ImgBurn.exe;%ProgramW6432%\ImgBurn\ImgBurn.exe|winget:LIGHTNINGUK.ImgBurn
+DVDStyler|file:%ProgramW6432%\DVDStyler\bin\DVDStyler.exe;%ProgramFiles(x86)%\DVDStyler\bin\DVDStyler.exe|winget:AlexThuering.DVDStyler
