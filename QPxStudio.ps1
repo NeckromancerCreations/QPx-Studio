@@ -836,14 +836,16 @@ function Flush-ScanChart {
     $ch = $script:ScanChart
     foreach ($key in @($s.Dirty.Keys)) {
         $parts = $key.Split(':'); $name = $parts[0]; $bin = [int]$parts[1]
-        $pt = $ch.Series[$name].Points[$bin]
-        $pt.YValues = [double[]]@($s.BinData[$name][$bin])
-        $pt.IsEmpty = $false
+        try {
+            $pt = $ch.Series[$name].Points[$bin]
+            $pt.YValues = [double[]]@($s.BinData[$name][$bin])
+            $pt.IsEmpty = $false
+        } catch { }
     }
     $s.Dirty.Clear()
-    $ch.ChartAreas['Top'].RecalculateAxesScale()
-    $ch.ChartAreas['Bottom'].RecalculateAxesScale()
-    $ch.Invalidate()
+    # The chart rescales itself when it paints. Forcing it here threw "minimum and maximum axis values
+    # have not been specified" while the series were still empty, so it is not called during a live scan.
+    try { $ch.Invalidate() } catch { }
 }
 
 function Start-QpxScan([hashtable]$Options) {
@@ -1010,7 +1012,7 @@ function Complete-TAChart($s) {
     $ch.Titles.Clear()
     $t = $ch.Titles.Add('Time Analyser: pit and land timing per zone')
     $t.ForeColor = $C.Text; $t.Font = $FontBold
-    foreach ($a in $ch.ChartAreas) { $a.RecalculateAxesScale() }
+    foreach ($a in $ch.ChartAreas) { try { $a.RecalculateAxesScale() } catch { } }
 }
 
 function Start-CrossCheck {
@@ -1218,7 +1220,7 @@ function Show-Compare([object[]]$Records) {
     $t = $ch.Titles.Add($(if ($missing.Count) { 'No graph saved for: ' + ($missing -join ', ') + '  (numbers are in the table)' } else { 'Burn comparison' }))
     $t.ForeColor = $C.Text; $t.Font = $FontBold
     $ch.ChartAreas['Top'].AxisX.Maximum = [double]::NaN
-    $ch.ChartAreas['Top'].RecalculateAxesScale()
+    try { $ch.ChartAreas['Top'].RecalculateAxesScale() } catch { }
     # select the compared rows in the grid
     $script:HistGrid.ClearSelection()
     for ($ri = 0; $ri -lt $script:HistRecords.Count; $ri++) { if ($sel.Dir -contains $script:HistRecords[$ri].Dir) { $script:HistGrid.Rows[$ri].Selected = $true } }
